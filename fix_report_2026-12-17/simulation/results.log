@@ -1,0 +1,33 @@
+# simulator: Icarus Verilog version 13.0 (stable) (v13_0)
+# date: 2026-12-17 19:37
+# delays are the total round trip: chip->flash + flash tCLQV(6 ns) + flash->chip
+
+## 1. Compile check (no simulation)
+original as on GitHub : exit=21 , 15 use-before-declaration errors (see compile_original_icarus13.log)
+modified              : exit=0 , 0 errors
+
+## 2. Original logic (assign lines reordered only)
+[A original  color_on=white color_off=black  26 ns] (26 s)
+    RESULT refreshes=7 | SPI: transactions=458 cmd_errors=0 clocks/transaction=73..73 min SCK high=15.9ns low=15.9ns CS-edge-with-SCK-high=0 | active px checked=2150400 wrong=0 | blanking samples=878080 non-black=0
+[B original  color_on=black color_off=white  26 ns] (24 s)
+    RESULT refreshes=7 | SPI: transactions=458 cmd_errors=0 clocks/transaction=73..73 min SCK high=15.9ns low=15.9ns CS-edge-with-SCK-high=0 | active px checked=2150400 wrong=0 | blanking samples=878080 non-black=878080
+[C original  color_on=white color_off=black  34 ns] (25 s)
+      pixel mismatch refresh=0 x=0 y=0 got=xxxxxx exp=000000
+      pixel mismatch refresh=0 x=1 y=0 got=xxxxxx exp=000000
+      pixel mismatch refresh=0 x=2 y=0 got=xxxxxx exp=000000
+    RESULT refreshes=7 | SPI: transactions=458 cmd_errors=0 clocks/transaction=73..73 min SCK high=15.9ns low=15.9ns CS-edge-with-SCK-high=0 | active px checked=2150400 wrong=2150400 | blanking samples=878080 non-black=0
+
+## 3. Modified source
+[D modified  color_on=white color_off=black  26 ns] (25 s)
+    RESULT refreshes=7 | SPI: transactions=458 cmd_errors=0 clocks/transaction=72..72 min SCK high=31.7ns low=31.7ns CS-edge-with-SCK-high=0 | active px checked=2150400 wrong=0 | blanking samples=878080 non-black=0
+[E modified  color_on=black color_off=white  26 ns] (25 s)
+    RESULT refreshes=7 | SPI: transactions=458 cmd_errors=0 clocks/transaction=72..72 min SCK high=31.7ns low=31.7ns CS-edge-with-SCK-high=0 | active px checked=2150400 wrong=0 | blanking samples=878080 non-black=0
+[F modified  color_on=white color_off=black  34 ns] (25 s)
+    RESULT refreshes=7 | SPI: transactions=458 cmd_errors=0 clocks/transaction=72..72 min SCK high=31.7ns low=31.7ns CS-edge-with-SCK-high=0 | active px checked=2150400 wrong=0 | blanking samples=878080 non-black=0
+[G modified  color_on=white color_off=black  56 ns] (24 s)
+    RESULT refreshes=7 | SPI: transactions=458 cmd_errors=0 clocks/transaction=72..72 min SCK high=31.7ns low=31.7ns CS-edge-with-SCK-high=0 | active px checked=2150400 wrong=0 | blanking samples=878080 non-black=0
+[H modified  color_on=white color_off=black  66 ns (beyond 2 clk: expected to fail, 1 refresh)] (4 s)
+      pixel mismatch refresh=0 x=0 y=0 got=xxxxxx exp=000000
+      pixel mismatch refresh=0 x=1 y=0 got=xxxxxx exp=000000
+      pixel mismatch refresh=0 x=2 y=0 got=xxxxxx exp=000000
+    RESULT refreshes=1 | SPI: transactions=68 cmd_errors=0 clocks/transaction=72..72 min SCK high=31.7ns low=31.7ns CS-edge-with-SCK-high=0 | active px checked=307200 wrong=307200 | blanking samples=125440 non-black=0

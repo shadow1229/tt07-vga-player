@@ -1,0 +1,37 @@
+../changes/tt_vga_player_original.v:36: error: Unable to bind wire/reg/memory `hsync_q' in `tb_flash.dut'
+../changes/tt_vga_player_original.v:71:      : A symbol with that name was declared here. Check for declaration after use.
+../changes/tt_vga_player_original.v:36: error: Unable to elaborate r-value: (ui_in['sd1])?(hsync_q):(rrggbb['sd5])
+../changes/tt_vga_player_original.v:37: error: Unable to bind wire/reg/memory `vsync_q' in `tb_flash.dut'
+../changes/tt_vga_player_original.v:72:      : A symbol with that name was declared here. Check for declaration after use.
+../changes/tt_vga_player_original.v:37: error: Unable to elaborate r-value: (ui_in['sd1])?(vsync_q):(rrggbb['sd3])
+../changes/tt_vga_player_original.v:39: error: Unable to bind wire/reg/memory `vsync_q' in `tb_flash.dut'
+../changes/tt_vga_player_original.v:72:      : A symbol with that name was declared here. Check for declaration after use.
+../changes/tt_vga_player_original.v:39: error: Unable to elaborate r-value: (ui_in['sd1])?(rrggbb['sd1]):(vsync_q)
+../changes/tt_vga_player_original.v:43: error: Unable to bind wire/reg/memory `hsync_q' in `tb_flash.dut'
+../changes/tt_vga_player_original.v:71:      : A symbol with that name was declared here. Check for declaration after use.
+../changes/tt_vga_player_original.v:43: error: Unable to elaborate r-value: (ui_in['sd1])?(rrggbb['sd5]):(hsync_q)
+../changes/tt_vga_player_original.v:45: error: Unable to bind wire/reg/memory `spi_sel' in `tb_flash.dut'
+../changes/tt_vga_player_original.v:80:      : A symbol with that name was declared here. Check for declaration after use.
+../changes/tt_vga_player_original.v:45: error: Unable to bind wire/reg/memory `spi_clk' in `tb_flash.dut'
+../changes/tt_vga_player_original.v:78:      : A symbol with that name was declared here. Check for declaration after use.
+../changes/tt_vga_player_original.v:45: error: Unable to bind wire/reg/memory `sound_p_pwm' in `tb_flash.dut'
+../changes/tt_vga_player_original.v:107:      : A symbol with that name was declared here. Check for declaration after use.
+../changes/tt_vga_player_original.v:45: error: Unable to bind wire/reg/memory `sound_n_pwm' in `tb_flash.dut'
+../changes/tt_vga_player_original.v:108:      : A symbol with that name was declared here. Check for declaration after use.
+../changes/tt_vga_player_original.v:45: error: Unable to bind wire/reg/memory `spi_sel' in `tb_flash.dut'
+../changes/tt_vga_player_original.v:80:      : A symbol with that name was declared here. Check for declaration after use.
+../changes/tt_vga_player_original.v:45: error: Unable to bind wire/reg/memory `spi_clk' in `tb_flash.dut'
+../changes/tt_vga_player_original.v:78:      : A symbol with that name was declared here. Check for declaration after use.
+../changes/tt_vga_player_original.v:45: error: Unable to bind wire/reg/memory `sound_p_pcm' in `tb_flash.dut'
+../changes/tt_vga_player_original.v:102:      : A symbol with that name was declared here. Check for declaration after use.
+../changes/tt_vga_player_original.v:45: error: Unable to bind wire/reg/memory `sound_n_pcm' in `tb_flash.dut'
+../changes/tt_vga_player_original.v:103:      : A symbol with that name was declared here. Check for declaration after use.
+../changes/tt_vga_player_original.v:46: error: Unable to bind wire/reg/memory `spi_oe['sd3:'sd0]' in `tb_flash.dut'
+../changes/tt_vga_player_original.v:84:      : A symbol with that name was declared here. Check for declaration after use.
+../changes/tt_vga_player_original.v:82: error: Unable to bind wire/reg/memory `spi_clk_on' in `tb_flash.dut'
+../changes/tt_vga_player_original.v:86:      : A symbol with that name was declared here. Check for declaration after use.
+../changes/tt_vga_player_original.v:82: error: Unable to elaborate r-value: (~(clk))&&(spi_clk_on)
+../changes/tt_vga_player_original.v:83: error: Unable to bind wire/reg/memory `spi_sel_on' in `tb_flash.dut'
+../changes/tt_vga_player_original.v:85:      : A symbol with that name was declared here. Check for declaration after use.
+../changes/tt_vga_player_original.v:83: error: Unable to elaborate r-value: ~(spi_sel_on)
+21 error(s) during elaboration.

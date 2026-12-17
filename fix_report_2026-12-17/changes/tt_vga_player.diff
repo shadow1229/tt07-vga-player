@@ -1,0 +1,112 @@
+--- a/src/tt_vga_player.v
++++ b/src/tt_vga_player.v
+@@ -33,17 +33,7 @@
+     */
+     assign color_on[5:0]  = {ui_in[5], ui_in[5], ui_in[6], ui_in[6], ui_in[7], ui_in[7]}; 
+     assign color_off[5:0] = {ui_in[2], ui_in[2], ui_in[3], ui_in[3], ui_in[4], ui_in[4]}; 
+-    assign uo_out[0] = ui_in[1] ? hsync_q   :rrggbb[5];
+-    assign uo_out[1] = ui_in[1] ? vsync_q   :rrggbb[3];
+-    assign uo_out[2] = ui_in[1] ? rrggbb[0] :rrggbb[1];
+-    assign uo_out[3] = ui_in[1] ? rrggbb[1] :vsync_q;
+-    assign uo_out[4] = ui_in[1] ? rrggbb[2] :rrggbb[4];
+-    assign uo_out[5] = ui_in[1] ? rrggbb[3] :rrggbb[2];
+-    assign uo_out[6] = ui_in[1] ? rrggbb[4] :rrggbb[0];
+-    assign uo_out[7] = ui_in[1] ? rrggbb[5] :hsync_q;
+     
+-    assign uio_out = ui_in[0] ? {spi_sel,spi_clk,spi_uio_out[3:0],sound_p_pwm,sound_n_pwm}: {spi_sel,spi_clk,spi_uio_out[3:0],sound_p_pcm,sound_n_pcm};
+-    assign uio_oe = rst_n ? {2'b11,spi_oe[3:0] ,2'b11} : 8'b11000000;  
+ 
+     //PWM modulation: LTC2644
+     //W25Q128JVSSIQ address: FFFFFF https://www.adafruit.com/product/5634
+@@ -76,11 +66,14 @@
+ 
+     wire px_clk;
+     wire spi_clk;
+-    reg [7:0] read_cmd = 8'b01101011; //Fast Read Quad Output (6Bh, MSB -> LSB, read at rising clk of spi_clk. = falling clk of px_clk)
++    reg [7:0] read_cmd = 8'b01101011; //Fast Read Quad Output (6Bh, MSB -> LSB, the flash reads IO0 at the rising edge of spi_clk)
+     wire spi_sel;
++    // spi_clk is a registered clk/2 (15.75 MHz at clk = 31.5 MHz) instead of the gated raw clock:
++    //   spi_phase == 0 : spi_clk rises, in the middle of the SPI bit
++    //   spi_phase == 1 : spi_clk falls and the SPI state machine advances by one bit
++    reg spi_clk_q;
++    reg spi_phase;
+     assign px_clk = clk;
+-    assign spi_clk = ~clk && spi_clk_on;
+-    assign spi_sel = ~spi_sel_on;   
+     reg  [3:0] spi_oe;
+     reg spi_sel_on;
+     reg spi_clk_on;
+@@ -107,8 +100,26 @@
+     reg sound_p_pwm;
+     reg sound_n_pwm;
+ 
++    // Pin assignments. Kept below the declarations they use: newer Icarus Verilog
++    // rejects a net or reg that is used before it is declared.
++    assign uo_out[0] = ui_in[1] ? hsync_q   :rrggbb[5];
++    assign uo_out[1] = ui_in[1] ? vsync_q   :rrggbb[3];
++    assign uo_out[2] = ui_in[1] ? rrggbb[0] :rrggbb[1];
++    assign uo_out[3] = ui_in[1] ? rrggbb[1] :vsync_q;
++    assign uo_out[4] = ui_in[1] ? rrggbb[2] :rrggbb[4];
++    assign uo_out[5] = ui_in[1] ? rrggbb[3] :rrggbb[2];
++    assign uo_out[6] = ui_in[1] ? rrggbb[4] :rrggbb[0];
++    assign uo_out[7] = ui_in[1] ? rrggbb[5] :hsync_q;
++    assign uio_out = ui_in[0] ? {spi_sel,spi_clk,spi_uio_out[3:0],sound_p_pwm,sound_n_pwm}: {spi_sel,spi_clk,spi_uio_out[3:0],sound_p_pcm,sound_n_pcm};
++    assign uio_oe = rst_n ? {2'b11,spi_oe[3:0] ,2'b11} : 8'b11000000;  
++    assign spi_clk = spi_clk_q;
++    assign spi_sel = ~spi_sel_on;   
++
+     VgaSyncGen vga_0 (.data_done(data_done), .px_clk(px_clk), .hsync(hsync), .vsync(vsync), .x_px(x_px), .y_px(y_px),.vc(vc), .activevideo(activevideo), .reset(reset));
+-    assign rrggbb = activevideo_q &&  data_row[79 - x_block] ? color_on : color_off; 
++    // RGB must be black during blanking: monitors take the blanking interval as their
++    // black reference, so color_off must only be driven inside the active area.
++    assign rrggbb = !activevideo_q ? 6'b000000 :
++                    data_row[79 - x_block] ? color_on : color_off;
+  
+     always @(posedge px_clk) begin
+         //$display("x_px %d %b | y_px %d %b | hsync %d | vsync %d | activevideo %d | cache_done %d | data_done %d", x_px, x_px, y_px, y_px, hsync, vsync, activevideo, cache_done, data_done);
+@@ -132,6 +143,8 @@
+             spi_oe <= 0;
+             spi_sel_on <= 0;
+             spi_clk_on <= 0;
++            spi_clk_q <= 0;
++            spi_phase <= 0;
+             spi_cmd_on <= 0;
+             spi_addr_on <= 0;
+             spi_dummy_on <= 0;
+@@ -156,8 +169,18 @@
+ 
+ 
+         //SPI flash module
++        //spi_clk generation (clk/2). It only runs while a row is being fetched.
+         if (cache_done == 0) begin
++            spi_phase <= ~spi_phase;
++            spi_clk_q <= (spi_phase == 1'b0) ? spi_clk_on : 1'b0;
++        end else begin
++            spi_phase <= 1'b0;
++            spi_clk_q <= 1'b0;
++        end
+ 
++        //The state machine advances once per SPI bit, on the clk edge where spi_clk falls.
++        if (cache_done == 0 && spi_phase == 1'b1) begin
++
+             if (spi_sel_on == 0) begin
+                 spi_sel_on <= 1'b1;
+                 
+@@ -223,7 +246,7 @@
+                         //$display("veri dummy_n last");
+                     end
+                 end else if (spi_clk_on == 1 && spi_cmd_on == 0 && spi_addr_on == 0 && spi_dummy_on == 0 && spi_read_on == 1 ) begin
+-                    //1 clk delay in uio_in
++                    //uio_in holds the nibble the flash launched on the previous spi_clk falling edge (2 clk ago)
+                     //$display("read_n %d %b", spi_read_n,uio_in[5:2]);
+                     if (spi_read_n > 0 && spi_read_n <= 32) begin
+                         cache_row <= {cache_row[123:0], uio_in[5:2]};
+@@ -244,7 +267,7 @@
+                     
+                 end
+             end
+-        end else begin
++        end else if (cache_done == 1) begin
+             if (spi_clk_on == 1 && spi_cmd_on == 0 && spi_addr_on == 0 && spi_dummy_on == 0 && spi_read_on == 0) begin
+                 spi_clk_on <= 0;
+                 spi_sel_on <= 0;

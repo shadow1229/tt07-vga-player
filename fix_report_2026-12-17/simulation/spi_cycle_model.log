@@ -1,0 +1,15 @@
+one clk = 31.746 ns; "delay" = total round trip chip -> flash -> chip, including the flash output delay
+--- modified logic, 1 refresh (434640 clk cycles) per delay
+  delay 0.1 clk ( 3 ns): row transfers 65, wrong rows 0 | flash saw cmd ['0x6b'], clocks/transaction [72] | SCK high width [1] clk | CS toggled with SCK high: 0 | last hc with CS low: 152
+  delay 0.9 clk (29 ns): row transfers 65, wrong rows 0 | flash saw cmd ['0x6b'], clocks/transaction [72] | SCK high width [1] clk | CS toggled with SCK high: 0 | last hc with CS low: 152
+  delay 1.5 clk (48 ns): row transfers 65, wrong rows 0 | flash saw cmd ['0x6b'], clocks/transaction [72] | SCK high width [1] clk | CS toggled with SCK high: 0 | last hc with CS low: 152
+  delay 1.9 clk (60 ns): row transfers 65, wrong rows 0 | flash saw cmd ['0x6b'], clocks/transaction [72] | SCK high width [1] clk | CS toggled with SCK high: 0 | last hc with CS low: 152
+  delay 2.1 clk (67 ns): row transfers 65, wrong rows 60 | flash saw cmd ['0x6b'], clocks/transaction [72] | SCK high width [1] clk | CS toggled with SCK high: 0 | last hc with CS low: 152
+--- modified logic, 4 refreshes = frame 0 shown 3 times + frame 1 once (1733560 clk cycles), delay 0.9 clk
+  row transfers 260, wrong rows 0, transactions 262, all cmd 0x6b: True, all 72 clocks: True
+  (frame, repeat) shown at flash row 20, per refresh: [(0, 0), (0, 1), (0, 2), (1, 0)]
+  first addresses requested: [0, 16, 32, 48] | end of 1st refresh: [1008, 1024, 0, 16, 32] | 3rd -> 4th refresh (next frame): [1008, 1024, 1040, 1056, 1072, 1088]
+--- original logic, 1 refresh per delay
+  delay 0.1 clk ( 3 ns): row transfers 65, wrong rows 0
+  delay 0.9 clk (29 ns): row transfers 65, wrong rows 0
+  delay 1.1 clk (35 ns): row transfers 65, wrong rows 60
